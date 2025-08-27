@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Meme Generator App</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f2f2f2;
+      text-align: center;
+      margin: 0;
+      padding: 20px;
+    }
+    h1 {
+      color: #333;
+    }
+    #meme-canvas {
+      border: 2px solid #333;
+      max-width: 100%;
+      margin-top: 20px;
+    }
+    .controls {
+      margin-top: 15px;
+    }
+    input, button {
+      margin: 5px;
+      padding: 8px;
+      font-size: 14px;
+    }
+    button {
+      cursor: pointer;
+      background: #007bff;
+      color: #fff;
+      border: none;
+      border-radius: 4px;
+    }
+    button:hover {
+      background: #0056b3;
+    }
+  </style>
+</head>
+<body>
+  <h1>🔥 Automatic Meme Generator 🔥</h1>
+
+  <div>
+    <input type="file" id="imageUpload" accept="image/*">
+    <input type="text" id="topText" placeholder="Top text">
+    <input type="text" id="bottomText" placeholder="Bottom text">
+    <button onclick="generateMeme()">Generate Meme</button>
+  </div>
+
+  <canvas id="meme-canvas" width="500" height="500"></canvas>
+
+  <div class="controls">
+    <button onclick="downloadMeme()">Download Meme</button>
+  </div>
+
+  <script>
+    const canvas = document.getElementById('meme-canvas');
+    const ctx = canvas.getContext('2d');
+    let image = null;
+
+    // Load uploaded image
+    document.getElementById('imageUpload').addEventListener('change', function(e) {
+      const reader = new FileReader();
+      reader.onload = function(event) {
+        image = new Image();
+        image.src = event.target.result;
+        image.onload = function() {
+          canvas.width = image.width;
+          canvas.height = image.height;
+          ctx.drawImage(image, 0, 0);
+        }
+      }
+      reader.readAsDataURL(e.target.files[0]);
+    });
+
+    // Generate meme with top & bottom text
+    function generateMeme() {
+      if (!image) {
+        alert("Please upload an image first!");
+        return;
+      }
+      ctx.drawImage(image, 0, 0, canvas.width, canvas.height);
+
+      const topText = document.getElementById('topText').value.toUpperCase();
+      const bottomText = document.getElementById('bottomText').value.toUpperCase();
+
+      ctx.fillStyle = "white";
+      ctx.strokeStyle = "black";
+      ctx.textAlign = "center";
+      ctx.lineWidth = 4;
+
+      const fontSize = Math.floor(canvas.width / 10);
+      ctx.font = `${fontSize}px Impact`;
+
+      // Top text
+      ctx.fillText(topText, canvas.width / 2, fontSize, canvas.width - 10);
+      ctx.strokeText(topText, canvas.width / 2, fontSize, canvas.width - 10);
+
+      // Bottom text
+      ctx.fillText(bottomText, canvas.width / 2, canvas.height - 20, canvas.width - 10);
+      ctx.strokeText(bottomText, canvas.width / 2, canvas.height - 20, canvas.width - 10);
+    }
+
+    // Download meme
+    function downloadMeme() {
+      const link = document.createElement('a');
+      link.download = 'meme.png';
+      link.href = canvas.toDataURL();
+      link.click();
+    }
+  </script>
+</body>
+</html>
